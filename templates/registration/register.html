@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Create account · TeamFlow{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+  <div class="eyebrow">GET STARTED</div><h1>Create your account</h1><p class="muted">Bring your projects and people together.</p>
+  <form method="post" class="form-stack">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <button class="button button-primary button-wide" type="submit">Create account <i class="fa-solid fa-arrow-right"></i></button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</section>
+{% endblock %}

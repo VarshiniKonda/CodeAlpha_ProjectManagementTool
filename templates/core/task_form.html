@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · TeamFlow{% endblock %}
+{% block breadcrumb %}<a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a> <i class="fa-solid fa-chevron-right"></i> {{ page_title }}{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <a class="back-link" href="{% if task %}{% url 'task_detail' task.pk %}{% else %}{% url 'project_detail' project.pk %}{% endif %}"><i class="fa-solid fa-arrow-left"></i> Back to {{ project.name }}</a>
+  <section class="panel form-panel"><div class="eyebrow">TASK DETAILS</div><h1>{{ page_title }}</h1><p class="muted">Make ownership, priority, and timing clear.</p>
+    <form method="post" class="form-stack">{% csrf_token %}{% include "core/_form_fields.html" with form=form %}
+      <div class="form-actions"><a class="button button-quiet" href="{% if task %}{% url 'task_detail' task.pk %}{% else %}{% url 'project_detail' project.pk %}{% endif %}">Cancel</a><button type="submit" class="button button-primary">{% if task %}Save task{% else %}Create task{% endif %}</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

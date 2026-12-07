@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} · TeamFlow{% endblock %}
+{% block breadcrumb %}<a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a> <i class="fa-solid fa-chevron-right"></i> Task{% endblock %}
+{% block content %}
+<div class="narrow-page task-detail-page">
+  <a class="back-link" href="{% url 'project_detail' project.pk %}"><i class="fa-solid fa-arrow-left"></i> Back to {{ project.name }}</a>
+  <section class="panel task-detail-card">
+    <div class="task-detail-heading"><span class="priority-label priority-text-{{ task.priority }}"><i class="fa-solid fa-flag"></i> {{ task.get_priority_display }} priority</span><div class="inline-actions"><a class="button button-quiet button-small" href="{% url 'task_edit' task.pk %}"><i class="fa-regular fa-pen-to-square"></i> Edit</a><form method="post" action="{% url 'task_delete' task.pk %}" data-confirm="Delete this task and its discussion?">{% csrf_token %}<button class="button button-danger button-small" type="submit"><i class="fa-regular fa-trash-can"></i></button></form></div></div>
+    <h1>{{ task.title }}</h1><p class="task-detail-description">{{ task.description|default:"No description provided."|linebreaksbr }}</p>
+    <div class="detail-grid">
+      <div><span class="detail-label">STATUS</span><form method="post" action="{% url 'task_update_status' task.pk %}" class="detail-status-form">{% csrf_token %}<select name="status" aria-label="Task status">{% for value,label in status_choices %}<option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-quiet button-small" type="submit">Update</button></form></div>
+      <div><span class="detail-label">ASSIGNED TO</span><div class="detail-value">{% if task.assignee %}<span class="avatar avatar-tiny">{{ task.assignee.first_name|default:task.assignee.username|slice:":1"|upper }}</span>{{ task.assignee.get_full_name|default:task.assignee.username }}{% else %}Unassigned{% endif %}</div></div>
+      <div><span class="detail-label">DUE DATE</span><div class="detail-value">{% if task.due_date %}<i class="fa-regular fa-calendar"></i> {{ task.due_date|date:"M j, Y" }}{% else %}Not set{% endif %}</div></div>
+      <div><span class="detail-label">CREATED BY</span><div class="detail-value">{{ task.creator.get_full_name|default:task.creator.username|default:"TeamFlow member" }}</div></div>
+    </div>
+    <div class="task-context">Part of <a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></div>
+  </section>
+  <section class="panel discussion-panel">
+    <div class="section-heading"><div><h2>Discussion</h2><p class="muted">Keep your team in the loop</p></div><span class="comment-count">{{ comments|length }}</span></div>
+    <form method="post" action="{% url 'comment_create' task.pk %}" class="comment-form">{% csrf_token %}{% include "core/_form_fields.html" with form=comment_form %}<button class="button button-primary button-small" type="submit"><i class="fa-solid fa-paper-plane"></i> Post comment</button></form>
+    <div class="comment-list">{% for comment in comments %}<article class="comment-item"><span class="avatar">{{ comment.author.first_name|default:comment.author.username|slice:":1"|upper }}</span><div class="comment-content"><div class="comment-byline"><strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong><time>{{ comment.created_at|date:"M j, Y · g:i A" }}</time>{% if comment.author_id == user.id %}<form method="post" action="{% url 'comment_delete' comment.pk %}" data-confirm="Delete your comment?">{% csrf_token %}<button class="comment-delete" type="submit" aria-label="Delete comment"><i class="fa-regular fa-trash-can"></i></button></form>{% endif %}</div><p>{{ comment.body|linebreaksbr }}</p></div></article>{% empty %}<div class="compact-empty"><i class="fa-regular fa-comments"></i><p>No comments yet. Start the conversation.</p></div>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

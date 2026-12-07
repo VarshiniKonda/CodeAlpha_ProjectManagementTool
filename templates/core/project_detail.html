@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} · TeamFlow{% endblock %}
+{% block breadcrumb %}<a href="{% url 'project_list' %}">Projects</a> <i class="fa-solid fa-chevron-right"></i> {{ project.name }}{% endblock %}
+{% block content %}
+<section class="project-hero">
+  <div class="project-hero-main"><a class="back-link" href="{% url 'project_list' %}"><i class="fa-solid fa-arrow-left"></i> All projects</a><div class="hero-title-line"><span class="project-symbol project-symbol-large"><i class="fa-solid fa-cube"></i></span><div><div class="eyebrow">PROJECT</div><h1>{{ project.name }}</h1></div></div><p class="project-description">{{ project.description|default:"Add a description to give your team context." }}</p>
+    <div class="project-meta"><span><i class="fa-regular fa-calendar"></i> Started {{ project.start_date|date:"M j, Y" }}</span><span><i class="fa-regular fa-flag"></i> {% if project.deadline %}Due {{ project.deadline|date:"M j, Y" }}{% else %}No deadline{% endif %}</span><span><i class="fa-solid fa-user"></i> {{ project.owner.get_full_name|default:project.owner.username }}</span></div>
+  </div>
+  <div class="project-hero-actions"><a class="button button-primary" href="{% url 'task_create' project.pk %}"><i class="fa-solid fa-plus"></i> Add task</a>{% if can_manage %}<a class="button button-quiet" href="{% url 'project_edit' project.pk %}"><i class="fa-regular fa-pen-to-square"></i> Edit</a>{% endif %}</div>
+</section>
+<div class="board-toolbar">
+  <div><h2>Task board</h2><span class="muted">{{ tasks|length }} task{{ tasks|length|pluralize }}</span></div>
+  <form method="get" class="filter-form">
+    <label class="search-control"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" value="{{ filters.q }}" placeholder="Search tasks…" aria-label="Search tasks"></label>
+    <select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="priority" aria-label="Filter by priority"><option value="">All priorities</option>{% for value,label in priority_choices %}<option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }} priority</option>{% endfor %}</select>
+    <select name="assignee" aria-label="Filter by assignee"><option value="">All assignees</option>{% for member in members %}<option value="{{ member.pk }}" {% if filters.assignee == member.pk|stringformat:"s" %}selected{% endif %}>{{ member.get_full_name|default:member.username }}</option>{% endfor %}</select>
+    <button class="button button-quiet button-small" type="submit">Filter</button>
+    {% if filters.q or filters.status or filters.priority or filters.assignee %}<a class="clear-filters" href="{% url 'project_detail' project.pk %}">Clear</a>{% endif %}
+  </form>
+</div>
+<div class="kanban-board">
+{% for value,label,column_tasks in columns %}
+  <section class="kanban-column">
+    <header class="column-heading"><span class="column-indicator indicator-{{ value }}"></span><h3>{{ label }}</h3><span class="column-count">{{ column_tasks|length }}</span></header>
+    <div class="column-cards">
+      {% for task in column_tasks %}
+      <article class="task-card">
+        <div class="task-card-top"><span class="priority-label priority-text-{{ task.priority }}"><i class="fa-solid fa-flag"></i> {{ task.get_priority_display }}</span><a class="card-open" href="{% url 'task_detail' task.pk %}" aria-label="Open {{ task.title }}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+        <a class="task-card-title" href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+        {% if task.description %}<p class="task-card-description">{{ task.description|truncatechars:105 }}</p>{% endif %}
+        <div class="task-card-meta">
+          <span class="assignee-chip">{% if task.assignee %}<span class="avatar avatar-tiny">{{ task.assignee.first_name|default:task.assignee.username|slice:":1"|upper }}</span>{{ task.assignee.get_full_name|default:task.assignee.username }}{% else %}<i class="fa-regular fa-user"></i> Unassigned{% endif %}</span>
+          {% if task.due_date %}<span class="task-due {% if task.due_date < today %}overdue{% endif %}"><i class="fa-regular fa-calendar"></i> {{ task.due_date|date:"M j" }}</span>{% endif %}
+        </div>
+        <form method="post" action="{% url 'task_update_status' task.pk %}" class="status-change-form">{% csrf_token %}<label class="sr-only" for="status-{{ task.pk }}">Change status</label><select id="status-{{ task.pk }}" name="status" data-auto-submit>{% for status_value,status_label in status_choices %}<option value="{{ status_value }}" {% if task.status == status_value %}selected{% endif %}>Move to {{ status_label }}</option>{% endfor %}</select><noscript><button class="button button-small button-quiet" type="submit">Update status</button></noscript></form>
+      </article>
+      {% empty %}<div class="column-empty">No tasks here yet.</div>{% endfor %}
+      <a class="add-task-inline" href="{% url 'task_create' project.pk %}"><i class="fa-solid fa-plus"></i> Add a task</a>
+    </div>
+  </section>
+{% endfor %}
+</div>
+<section class="panel team-panel">
+  <div class="section-heading"><div><h2>Project team</h2><p class="muted">People collaborating on this project</p></div></div>
+  <div class="member-list">{% for member in members %}<div class="member-item"><span class="avatar">{{ member.first_name|default:member.username|slice:":1"|upper }}</span><span><strong>{{ member.get_full_name|default:member.username }}</strong><small>{% if member.pk == project.owner_id %}Project owner{% else %}Team member{% endif %}</small></span>{% if can_manage and member.pk != project.owner_id %}<form method="post" action="{% url 'project_remove_member' project.pk member.pk %}" class="member-remove-form" data-confirm="Remove {{ member.get_full_name|default:member.username }} from this project? Their assigned tasks will become unassigned, but the tasks and discussion comments will be kept.">{% csrf_token %}<button class="button button-danger button-small" type="submit" aria-label="Remove {{ member.get_full_name|default:member.username }}" title="Remove member"><i class="fa-solid fa-user-minus"></i><span>Remove</span></button></form>{% endif %}</div>{% endfor %}</div>
+  {% if can_manage %}<form method="post" action="{% url 'project_add_members' project.pk %}" class="invite-form">{% csrf_token %}<div class="form-field"><label for="{{ member_form.members.id_for_label }}">Add teammates</label>{{ member_form.members }}{% if member_form.members.help_text %}<small class="field-help">{{ member_form.members.help_text }}</small>{% endif %}</div><button class="button button-quiet" type="submit"><i class="fa-solid fa-user-plus"></i> Add selected</button></form>
+  <form method="post" action="{% url 'project_delete' project.pk %}" data-confirm="Delete this project and all its tasks? This action cannot be undone." class="danger-zone">{% csrf_token %}<button class="button button-danger button-small" type="submit"><i class="fa-regular fa-trash-can"></i> Delete project</button></form>{% endif %}
+</section>
+{% endblock %}

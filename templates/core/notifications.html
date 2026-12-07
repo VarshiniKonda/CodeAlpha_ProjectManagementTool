@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Notifications · TeamFlow{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">STAY IN THE LOOP</div><h1>Notifications</h1><p class="muted">Assignments, updates, and team conversations.</p></div>
+{% if unread_notification_count %}<form method="post" action="{% url 'notifications_mark_read' %}">{% csrf_token %}<button class="button button-quiet" type="submit">Mark all as read</button></form>{% endif %}</section>
+<section class="panel notification-list">{% for notification in notifications %}
+  <article class="notification-row {% if not notification.is_read %}unread{% endif %}">
+    <span class="notification-icon"><i class="fa-regular fa-bell"></i></span><div class="notification-copy"><p>{{ notification.message }}</p><time>{{ notification.created_at|timesince }} ago</time></div>
+    <div class="notification-actions">{% if notification.task %}<a class="text-link" href="{% url 'task_detail' notification.task.pk %}">View task</a>{% endif %}{% if not notification.is_read %}<form method="post" action="{% url 'notification_mark_read' notification.pk %}">{% csrf_token %}<button class="icon-button" aria-label="Mark as read" title="Mark as read" type="submit"><i class="fa-solid fa-check"></i></button></form>{% endif %}</div>
+  </article>
+{% empty %}<div class="empty-state"><span class="empty-icon"><i class="fa-regular fa-bell-slash"></i></span><h3>You're all caught up</h3><p>New assignments and team updates will show up here.</p></div>{% endfor %}</section>
+{% endblock %}

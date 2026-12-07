@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Projects · TeamFlow{% endblock %}
+{% block breadcrumb %}Projects{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p class="muted">A shared view of everything your team is building.</p></div><a class="button button-primary" href="{% url 'project_create' %}"><i class="fa-solid fa-plus"></i> New project</a></section>
+<div class="project-grid">
+{% for project in projects %}
+  <article class="project-card">
+    <div class="project-card-top"><span class="project-symbol"><i class="fa-solid fa-cube"></i></span><span class="card-menu-label">{% if project.owner_id == user.id %}Owner{% else %}Member{% endif %}</span></div>
+    <a class="project-card-title" href="{% url 'project_detail' project.pk %}">{{ project.name }}</a>
+    <p class="project-card-description">{{ project.description|default:"No description yet."|truncatechars:105 }}</p>
+    <div class="project-card-progress"><span>{{ project.task_count }} task{{ project.task_count|pluralize }}</span><span>{{ project.member_count|add:1 }} member{{ project.member_count|add:1|pluralize }}</span></div>
+    <div class="progress-track" aria-label="{{ project.completion_percent }} percent of tasks completed"><span style="width:{{ project.completion_percent }}%"></span></div>
+    <div class="project-card-bottom"><span><i class="fa-regular fa-calendar"></i> {% if project.deadline %}Due {{ project.deadline|date:"M j, Y" }}{% else %}No deadline{% endif %}</span><a href="{% url 'project_detail' project.pk %}" aria-label="Open {{ project.name }}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </article>
+{% empty %}
+  <div class="panel empty-state project-empty"><span class="empty-icon"><i class="fa-solid fa-layer-group"></i></span><h3>No projects yet</h3><p>Start by creating a project for your next team initiative.</p><a class="button button-primary" href="{% url 'project_create' %}">Create your first project</a></div>
+{% endfor %}
+</div>
+{% endblock %}

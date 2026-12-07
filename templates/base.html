@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>{% block title %}TeamFlow — Work, in sync{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
+  <script defer src="{% static 'core/js/app.js' %}"></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span><span>team<span class="brand-accent">flow</span></span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fa-solid fa-house"></i> Overview</a>
+      <a class="{% if 'project' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'project_list' %}"><i class="fa-solid fa-folder-open"></i> Projects</a>
+      <a class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}"><i class="fa-regular fa-bell"></i> Notifications{% if unread_notification_count %}<span class="nav-count">{{ unread_notification_count }}</span>{% endif %}</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-help"><span class="help-icon"><i class="fa-regular fa-lightbulb"></i></span><strong>Make progress visible.</strong><p>Keep your team aligned with clear priorities and thoughtful updates.</p></div>
+      <a class="profile-link" href="{% url 'profile' %}">
+        <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <span class="profile-meta"><strong>{{ user.get_full_name|default:user.username }}</strong><small>View profile</small></span>
+        <i class="fa-solid fa-ellipsis"></i>
+      </a>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" data-menu-toggle><i class="fa-solid fa-bars"></i></button>
+      <div class="breadcrumb"><span>Workspace</span><i class="fa-solid fa-chevron-right"></i><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+      <div class="topbar-actions">
+        <a class="icon-button notification-button" href="{% url 'notifications' %}" aria-label="Notifications"><i class="fa-regular fa-bell"></i>{% if unread_notification_count %}<span class="notification-dot"></span>{% endif %}</a>
+        <span class="topbar-divider"></span>
+        <a class="topbar-user" href="{% url 'profile' %}"><span class="avatar avatar-small">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span>{{ user.first_name|default:user.username }}</span></a>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit" class="icon-button" aria-label="Log out" title="Log out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button></form>
+      </div>
+    </header>
+    <div class="page-content">
+      {% if messages %}<div class="messages">{% for message in messages %}<div class="flash flash-{{ message.tags }}"><i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i><span>{{ message }}</span><button type="button" aria-label="Dismiss" data-dismiss><i class="fa-solid fa-xmark"></i></button></div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+<div class="auth-shell">
+  <a class="brand auth-brand" href="{% url 'login' %}"><span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span><span>team<span class="brand-accent">flow</span></span></a>
+  <main class="auth-main">
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="flash flash-{{ message.tags }}"><span>{{ message }}</span></div>{% endfor %}</div>{% endif %}
+    {% block auth_content %}{% endblock %}
+  </main>
+</div>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Delete account · TeamFlow{% endblock %}
+{% block breadcrumb %}<a href="{% url 'profile' %}">My profile</a> <i class="fa-solid fa-chevron-right"></i> Delete account{% endblock %}
+{% block content %}
+<div class="narrow-page account-delete-page">
+  <a class="back-link" href="{% url 'profile' %}"><i class="fa-solid fa-arrow-left"></i> Back to profile</a>
+  <section class="account-delete-card">
+    <span class="account-delete-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <div class="eyebrow danger-eyebrow">ACCOUNT DELETION</div>
+    <h1>Delete your account?</h1>
+    <p class="account-delete-lead">This action is permanent and cannot be undone.</p>
+    <div class="account-delete-warning">
+      <strong>What happens to your data</strong>
+      <ul>
+        <li>Your profile, project memberships, received notifications, and comments you authored are deleted.</li>
+        <li>Tasks in other people's projects remain; your assignment and creator references are cleared.</li>
+        <li>Other members' projects, tasks, and comments are preserved.</li>
+      </ul>
+    </div>
+
+    {% if owned_projects %}
+      <div class="ownership-blocker">
+        <h2><i class="fa-solid fa-lock"></i> Resolve project ownership first</h2>
+        <p>Your account cannot be deleted while you own projects. Transfer each project to an existing member, or delete it separately from its project page. TeamFlow will not delete these projects as part of account deletion.</p>
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <ul class="owned-project-list">
+          {% for project in owned_projects %}
+            <li class="owned-project-item">
+              <a class="owned-project-link" href="{% url 'project_detail' project.pk %}">{{ project.name }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+              {% if project.memberships.all %}
+                <form method="post" action="{% url 'project_transfer_ownership' project.pk %}" class="ownership-transfer-form">
+                  {% csrf_token %}
+                  <label class="sr-only" for="{{ project.transfer_form.new_owner.id_for_label }}">Transfer {{ project.name }} to</label>
+                  {{ project.transfer_form.new_owner }}
+                  <button class="button button-quiet button-small" type="submit">Transfer</button>
+                </form>
+              {% else %}
+                <small class="no-project-members">No other members yet. Add a member or delete this project separately.</small>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <form method="post" class="form-stack account-delete-form">
+        {% csrf_token %}
+        {% include "core/_form_fields.html" with form=form %}
+        <div class="account-delete-actions">
+          <a class="button button-quiet" href="{% url 'profile' %}">Keep my account</a>
+          <button type="submit" class="button button-danger"><i class="fa-regular fa-trash-can"></i> Permanently delete account</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

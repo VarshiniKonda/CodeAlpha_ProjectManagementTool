@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My profile · TeamFlow{% endblock %}
+{% block breadcrumb %}My profile{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <section class="profile-heading"><span class="avatar avatar-xl">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><div><div class="eyebrow">YOUR ACCOUNT</div><h1>{{ user.get_full_name|default:user.username }}</h1><p class="muted">{{ user.email }}</p></div></section>
+  <section class="panel form-panel"><h2>Profile details</h2><p class="muted">Help your teammates know a little more about you.</p>
+    <form method="post" class="form-stack">{% csrf_token %}{% include "core/_form_fields.html" with form=form %}<div class="form-actions"><button type="submit" class="button button-primary">Save profile</button></div></form>
+  </section>
+  <section class="account-danger-panel">
+    <div><h2>Delete account</h2><p>This permanently removes your TeamFlow account. Projects you own must be transferred or separately deleted first.</p></div>
+    <a class="button button-danger" href="{% url 'account_delete' %}"><i class="fa-regular fa-trash-can"></i> Delete account</a>
+  </section>
+</div>
+{% endblock %}
