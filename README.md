@@ -76,23 +76,6 @@ python manage.py runserver
 
 Visit `http://127.0.0.1:8000/`. You can register a regular account at `/accounts/register/`; the Django admin is available at `/admin/`.
 
-## Tests and checks
-
-```powershell
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py test
-python manage.py collectstatic --noinput
-python -m compileall .
-pip check
-```
-
-The test suite covers authentication and account deletion safeguards, project ownership transfers and membership permissions, member removal, task assignment and filtering, task status updates, discussions, notification privacy/read operations, invalid identifiers, and POST-only destructive actions.
-
-## Screenshots
-
-Screenshots have not yet been captured for this repository. No broken image links are included.
-
 ## Known limitations
 
 - Team members must already have a TeamFlow account before an owner can add them to a project. No email invitation or password-reset delivery service is configured.
