@@ -1,85 +1,187 @@
-# TeamFlow
+# TeamFlow – Project Management Tool
 
-TeamFlow is a full-stack project management application built for the CodeAlpha Full Stack Development Internship — Task 3. It gives small teams a shared workspace for projects, tasks, deadlines, ownership, and task discussions.
+TeamFlow is a full-stack project management application developed using Django for the CodeAlpha Full Stack Development Internship – Task 3.
+
+It provides a shared workspace where teams can create projects, manage tasks, track deadlines, assign responsibilities, and communicate through task discussions.
 
 ## Features
 
-- Secure Django registration, login, logout, and editable user profiles.
-- Account deletion requires the current password and an explicit confirmation; owned projects must first be transferred to a member or separately deleted.
-- Project ownership uses Django's `PROTECT` behavior, preventing account removal from cascading into owned projects.
-- Deleting a non-owner account removes its memberships and authored comments while preserving shared projects and tasks; assignment/creator references are cleared.
-- Database-backed dashboard with project and task counts, assigned work, recent projects, and upcoming deadlines.
-- Create, edit, and delete projects; project owners can add or remove team members. Removing a member clears only that project's task assignments and preserves their account, tasks, and discussion history.
-- Project and task access is scoped to the owner and project members.
-- Task creation and editing with assignee, due date, priority, and status.
-- Search and filter project tasks by text, status, priority, and assignee.
-- Three-column Kanban board with status updates saved through permission-checked POST requests.
-- Task discussions with author and timestamp; only the comment author may delete their own comment.
-- Database notifications for task assignments, task updates, and comments on assigned work; notifications can be marked read.
-- Responsive layouts for desktop, tablet, and mobile.
-- CSRF-protected state-changing forms, Django password validation, admin management, and SQLite persistence.
+- User registration, login, logout, and profile management.
+- Secure account deletion with password confirmation.
+- Project creation, editing, and deletion.
+- Project owners can add and remove team members.
+- Project owners cannot remove themselves from their projects.
+- Membership-based project and task access.
+- Dashboard with project summaries, assigned tasks, and upcoming deadlines.
+- Task creation and editing with assignees, priorities, due dates, and status.
+- Search and filter tasks by text, status, priority, and assignee.
+- Three-column Kanban board for task status management.
+- Task comments with author information and timestamps.
+- Users can delete their own comments.
+- Notifications for task assignments, task updates, and comments on assigned work.
+- Mark notifications as read.
+- Responsive interface for desktop, tablet, and mobile.
+- CSRF protection for state-changing forms.
+- Django password validation and admin management.
+- SQLite database for data persistence.
 
-## Technology
+## Technology Stack
 
-- Python 3.13 (Django 5.2)
-- Django templates and views
-- SQLite
-- HTML, responsive CSS, and vanilla JavaScript
-- Font Awesome icons
+- **Backend:** Python 3.13, Django 5.2
+- **Frontend:** HTML, CSS, JavaScript
+- **Database:** SQLite
+- **UI Icons:** Font Awesome
+- **Development Tools:** Visual Studio Code, Git, GitHub
 
-## Project structure
+## Project Structure
 
 ```text
 TeamFlow/
-├── config/                  # Django project settings and URL configuration
-├── core/                    # Models, forms, views, tests, and admin
+│
+├── config/
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── core/
 │   ├── migrations/
-│   └── static/core/          # TeamFlow styles and small UI interactions
+│   ├── static/
+│   │   └── core/
+│   ├── models.py
+│   ├── forms.py
+│   ├── views.py
+│   ├── urls.py
+│   ├── tests.py
+│   └── admin.py
+│
 ├── templates/
-│   ├── core/                 # Dashboard, project, task, profile, notification pages
-│   └── registration/         # Login and registration
+│   ├── core/
+│   └── registration/
+│
 ├── .env.example
+├── .gitignore
 ├── manage.py
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
-## Run locally on Windows
+## Installation and Setup
 
-Open PowerShell in the project folder:
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/VarshiniKonda/CodeAlpha_ProjectManagementTool.git
+```
+
+### 2. Navigate to the Project Folder
+
+```bash
+cd CodeAlpha_ProjectManagementTool
+```
+
+### 3. Create a Virtual Environment
+
+```bash
+py -m venv .venv
+```
+
+### 4. Activate the Virtual Environment
+
+For Windows PowerShell:
 
 ```powershell
-cd D:\Projects\ProjectManagementTool
-py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+### 5. Install Dependencies
+
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` if you use an environment-variable loader or set its values in your PowerShell session. Django reads `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` directly from the process environment; `.env` files are intentionally not loaded automatically.
+### 6. Configure Environment Variables
 
-For a local PowerShell session, configure the settings (use a private random secret for any non-local deployment):
+The application reads environment variables directly from the system environment. A `.env` file is not loaded automatically.
+
+For local development, configure the variables in PowerShell:
 
 ```powershell
-$env:DJANGO_SECRET_KEY = "replace-with-a-private-random-secret"
+$env:DJANGO_SECRET_KEY = "your-private-secret-key"
 $env:DJANGO_DEBUG = "True"
 $env:DJANGO_ALLOWED_HOSTS = "127.0.0.1,localhost"
 ```
 
-Apply migrations, optionally create an administrator, and run the development server:
+Use a private, securely generated secret key for your own environment. Never publish secret keys or credentials on GitHub.
 
-```powershell
-python manage.py makemigrations
+### 7. Apply Database Migrations
+
+```bash
 python manage.py migrate
+```
+
+### 8. Create an Admin Account (Optional)
+
+```bash
 python manage.py createsuperuser
+```
+
+### 9. Start the Development Server
+
+```bash
 python manage.py runserver
 ```
 
-Visit `http://127.0.0.1:8000/`. You can register a regular account at `/accounts/register/`; the Django admin is available at `/admin/`.
+Open the application in your browser:
 
-## Known limitations
+http://127.0.0.1:8000/
 
-- Team members must already have a TeamFlow account before an owner can add them to a project. No email invitation or password-reset delivery service is configured.
-- The Kanban board persists status changes from each task card's status control; drag-and-drop is not included.
-- Notifications are database-backed and shown in the application; real-time delivery and outbound email are not configured.
-- Font Awesome and web fonts are loaded from CDNs, so those decorative assets require an internet connection.
-- SQLite is suitable for local development and this internship submission; a production deployment should use a production database and HTTPS-aware security settings.
+Registration page:
+
+http://127.0.0.1:8000/accounts/register/
+
+Django Admin:
+
+http://127.0.0.1:8000/admin/
+
+## Tests and Checks
+
+Run the automated application tests:
+
+```bash
+python manage.py test core
+```
+
+Run Django system checks:
+
+```bash
+python manage.py check
+```
+
+Check whether model changes require new migrations:
+
+```bash
+python manage.py makemigrations --check --dry-run
+```
+
+These commands help verify application functionality, Django configuration, and migration consistency.
+
+## Known Limitations
+
+- Team members must already have a TeamFlow account before an owner can add them to a project.
+- Email invitations and password-reset email delivery are not configured.
+- The Kanban board supports status changes through task controls; drag-and-drop functionality is not included.
+- Notifications are database-backed. Real-time notification delivery and outbound email are not configured.
+- Font Awesome and web fonts are loaded from external CDNs and require an internet connection.
+- SQLite is used for this project. A production deployment should use a suitable production database and HTTPS-aware security settings.
+
+## Internship Project
+
+**Program:** CodeAlpha Full Stack Development Internship
+
+**Task:** Task 3 – Project Management Tool
+
+**Project Name:** TeamFlow
+
+**GitHub Repository:** https://github.com/VarshiniKonda/CodeAlpha_ProjectManagementTool
